@@ -7,7 +7,7 @@
   ...
 }:
 let
-  cfg = config.programs.hypr-dbus-notifications;
+  cfg = config.programs.hypr-dbus-notifications-rust-nix-fork;
   hyprland = config.wayland.windowManager.hyprland;
 
   icons = [
@@ -58,8 +58,8 @@ in
 {
   options = {
     programs = {
-      hypr-dbus-notifications = {
-        enable = lib.mkEnableOption "hypr-dbus-notifications, Hyprland's notifications sent to your notification daemon";
+      hypr-dbus-notifications-rust-nix-fork = {
+        enable = lib.mkEnableOption "hypr-dbus-notifications-rust-nix-fork, Hyprland's notifications sent to your notification daemon";
 
         package = lib.mkOption {
           type = lib.types.package;
@@ -92,11 +92,11 @@ in
     assertions = [
       {
         assertion = hyprland.enable;
-        message = "programs.hypr-dbus-notifications needs wayland.windowManager.hyprland.enable.";
+        message = "programs.hypr-dbus-notifications-rust-nix-fork needs wayland.windowManager.hyprland.enable.";
       }
       {
         assertion = (hyprland.configType or "lua") == "lua";
-        message = "programs.hypr-dbus-notifications supports only the Lua config (wayland.windowManager.hyprland.configType = \"lua\").";
+        message = "programs.hypr-dbus-notifications-rust-nix-fork supports only the Lua config (wayland.windowManager.hyprland.configType = \"lua\").";
       }
     ];
 

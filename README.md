@@ -51,7 +51,7 @@ inputs = {
   imports = [ inputs.hypr-dbus-notifications-rust-nix-fork.homeManagerModules.default ];
 
   programs = {
-    hypr-dbus-notifications = {
+    hypr-dbus-notifications-rust-nix-fork = {
       enable = true;
       settings = {
         appName = "Hyprland";
