@@ -23,10 +23,11 @@ This is a fork of [WhySoBad/hypr-dbus-notifications](https://github.com/WhySoBad
 - A notification daemon implementing `org.freedesktop.Notifications`.
 - Plugins must be built against the exact Hyprland you run, so rebuild after every Hyprland update. A mismatched build
   refuses to load and shows a notification instead. The Nix paths below always build against your own `pkgs.hyprland`.
+- Nix is optional. On any other distro, build it with `make` (see [Other distros](#other-distros-arch-fedora-debian-)).
 
 ## Install
 
-### Home Manager (recommended)
+### Home Manager (recommended on Nix)
 
 Add the flake input, then import the module into your Home Manager configuration:
 
@@ -107,20 +108,74 @@ hl.plugin.load("/etc/hypr/plugins/dbus-notifications.so")
 You can also build it on its own: `nix build github:gravesxe/hypr-dbus-notifications-rust-nix-fork`. That build uses the
 flake's own nixpkgs, so it only matches your Hyprland if both use the same nixpkgs. Prefer the overlay or the module.
 
-### Manually
+### Other distros (Arch, Fedora, Debian, ...)
 
-Needs `cargo`, a C++26 compiler, `pkg-config` and the Hyprland headers (`hyprpm` does the same):
+Nothing here needs Nix: the plugin is a normal `make` build. The Nix files are optional packaging.
+
+**1. Install the build dependencies.** You need:
+
+- a Rust toolchain (`cargo` and `rustc`)
+- a C++26 compiler: GCC 14 or newer, or a recent Clang
+- `make` and `pkg-config`
+- the **Hyprland development headers** for the exact version you run. `pkg-config --modversion hyprland` must print
+  your Hyprland's version, and `pkg-config --cflags hyprland libdrm pixman-1` must succeed. Most distros ship the
+  headers with the Hyprland package or as a `-devel` / `-dev` package. Hyprland's other build libraries
+  (`libdrm`, `pixman`, ...) come with them.
+
+If the headers come from a different build than the Hyprland you run, the plugin refuses to load, so build against
+the headers of the one you actually run.
+
+**2. Build it:**
 
 ```sh
-make all         # out/dbus-notifications.so
-make check       # Rust tests
-make load        # build and load into the running Hyprland
+git clone https://github.com/gravesxe/hypr-dbus-notifications-rust-nix-fork
+cd hypr-dbus-notifications-rust-nix-fork
+make all        # writes out/dbus-notifications.so
+make check      # optional: the Rust tests
 ```
+
+There are no crates to download, so the build works offline.
+
+**3. Install and load it.** Put the `.so` somewhere stable and load it from `hyprland.lua`:
+
+```sh
+install -Dm755 out/dbus-notifications.so ~/.local/lib/hypr/dbus-notifications.so
+```
+
+```lua
+-- hyprland.lua
+hl.plugin.load("/home/you/.local/lib/hypr/dbus-notifications.so") -- use your own absolute path
+```
+
+Reload Hyprland's config (or restart Hyprland) and check it with `hyprctl plugin list`. No options are required: the
+[defaults](#configuration) work as they are.
+
+To try it without touching your config, load it into the running session and remove it again:
+
+```sh
+make load       # builds, then hyprctl plugin load
+make unload     # hyprctl plugin unload
+```
+
+**After every Hyprland update**, run `make clean all` again and reinstall the file. A plugin built for the old version
+refuses to load, and Hyprland shows a notification saying so.
+
+#### With hyprpm
+
+The repository has a `hyprpm.toml`, so `hyprpm` can build it for you and rebuild it when Hyprland updates:
+
+```sh
+hyprpm add https://github.com/gravesxe/hypr-dbus-notifications-rust-nix-fork
+hyprpm enable dbus-notifications
+```
+
+This needs the same build dependencies as above. The Nix and manual `make` routes are the ones tested so far, so
+treat this one as untested with the Lua config.
 
 ## Configuration
 
-Every option lives under `plugin.dbus_notifications` in `hyprland.lua`. Set them yourself only if you don't use the
-Home Manager module.
+Every option lives under `plugin.dbus_notifications` in `hyprland.lua`. You only need to set the ones you want to
+change. The Home Manager module writes the same settings for you, so write them by hand only on other setups.
 
 ```lua
 hl.config({
