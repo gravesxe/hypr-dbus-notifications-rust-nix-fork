@@ -1,0 +1,22 @@
+[package]
+name = "dbus-notifications-core"
+version = "0.2.0"
+edition = "2021"
+description = "D-Bus notification forwarder for the hypr-dbus-notifications Hyprland plugin"
+license = "BSD-3-Clause"
+publish = false
+
+[lib]
+name = "dbus_notifications_core"
+crate-type = ["staticlib", "rlib"]
+
+# none: the D-Bus client is a few hundred lines of its own (see src/wire.rs), so the build stays offline and tiny
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+debug = false
+# keep unwinding: every FFI entry point catches panics so one can never take the compositor down
+panic = "unwind"
